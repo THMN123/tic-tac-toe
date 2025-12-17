@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .game-info {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .status {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            min-height: 30px;
+            color: #ffd700;
+        }
+        
+        .countdown {
+            font-size: 1.2rem;
+            height: 24px;
+            margin-top: 10px;
+            color: #00c9ff;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.1);
+            flex: 1;
+            max-width: 200px;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(to right, #00c9ff, #92fe9d);
+            color: #1a1a2e;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty-btn {
+            background: rgba(255, 255, 255, 0.1);
+            flex: 1;
+            max-width: 150px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .difficulty-btn.active {
+            background: linear-gradient(to right, #ff7e5f, #ffd700);
+            color: #1a1a2e;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px;
+            max-width: 400px;
+            margin: 0 auto 25px;
+        }
+        
+        .cell {
+            aspect-ratio: 1/1;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.03);
+        }
+        
+        .cell.x {
+            color: #ff7e5f;
+        }
+        
+        .cell.o {
+            color: #00c9ff;
+        }
+        
+        .winning-cell {
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .score-title {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #aaa;
+        }
+        
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .player-x .score-value {
+            color: #ff7e5f;
+        }
+        
+        .player-o .score-value {
+            color: #00c9ff;
+        }
+        
+        .draws .score-value {
+            color: #aaa;
+        }
+        
+        .difficulty-indicator {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            color: #ffd700;
+            height: 20px;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .cell {
+                font-size: 2.8rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .difficulty-btn {
+                font-size: 0.8rem;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TIC TAC TOE</h1>
+            <p>A classic game of X's and O's</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="status">Player X's Turn</div>
+            <div class="countdown" id="countdown"></div>
+            
+            <div class="mode-selector">
+                <button class="mode-btn active" id="pvp-btn">Player vs Player</button>
+                <button class="mode-btn" id="pvc-btn">Player vs Computer</button>
+            </div>
+            
+            <div class="difficulty-selector" id="difficulty-container" style="display: none;">
+                <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+                <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+                <button class="difficulty-btn" data-difficulty="extreme">Extreme</button>
+            </div>
+            
+            <div class="difficulty-indicator" id="difficulty-indicator"></div>
+            
+            <div class="controls">
+                <button id="restart-btn">New Game</button>
+                <button id="reset-btn">Reset Scores</button>
+            </div>
+        </div>
+        
+        <div class="game-board" id="board">
+            <div class="cell" data-cell-index="0"></div>
+            <div class="cell" data-cell-index="1"></div>
+            <div class="cell" data-cell-index="2"></div>
+            <div class="cell" data-cell-index="3"></div>
+            <div class="cell" data-cell-index="4"></div>
+            <div class="cell" data-cell-index="5"></div>
+            <div class="cell" data-cell-index="6"></div>
+            <div class="cell" data-cell-index="7"></div>
+            <div class="cell" data-cell-index="8"></div>
+        </div>
+        
+        <div class="scoreboard">
+            <div class="score player-x">
+                <div class="score-title">Player X</div>
+                <div class="score-value" id="player-x-score">0</div>
+            </div>
+            <div class="score draws">
+                <div class="score-title">Draws</div>
+                <div class="score-value" id="draw-score">0</div>
+            </div>
+            <div class="score player-o">
+                <div class="score-title">Player O</div>
+                <div class="score-value" id="player-o-score">0</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game state
+            const gameState = {
+                board: ['', '', '', '', '', '', '', '', ''],
+                currentPlayer: 'X',
+                gameActive: true,
+                mode: 'pvp', // 'pvp' or 'pvc'
+                difficulty: 'easy', // 'easy', 'hard', 'extreme'
+                scores: {
+                    playerX: 0,
+                    playerO: 0,
+                    draws: 0
+                },
+                winningCombinations: [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                    [0, 4, 8], [2, 4, 6]             // diagonals
+                ],
+                autoResetTimer: null,
+                countdownValue: 0
+            };
+
+            // DOM elements
+            const cells = document.querySelectorAll('.cell');
+            const statusDisplay = document.querySelector('.status');
+            const restartBtn = document.getElementById('restart-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const pvpBtn = document.getElementById('pvp-btn');
+            const pvcBtn = document.getElementById('pvc-btn');
+            const playerXScore = document.getElementById('player-x-score');
+            const playerOScore = document.getElementById('player-o-score');
+            const drawScore = document.getElementById('draw-score');
+            const difficultyContainer = document.getElementById('difficulty-container');
+            const difficultyIndicator = document.getElementById('difficulty-indicator');
+            const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+            const countdownDisplay = document.getElementById('countdown');
+
+            // Event listeners
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+            });
+
+            restartBtn.addEventListener('click', restartGame);
+            resetBtn.addEventListener('click', resetScores);
+            pvpBtn.addEventListener('click', () => switchMode('pvp'));
+            pvcBtn.addEventListener('click', () => switchMode('pvc'));
+            
+            // Add event listeners for difficulty buttons
+            difficultyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const difficulty = button.getAttribute('data-difficulty');
+                    setDifficulty(difficulty);
+                });
+            });
+
+            // Initialize the game
+            updateStatus();
+            
+            function handleCellClick(event) {
+                const cell = event.target;
+                const cellIndex = parseInt(cell.getAttribute('data-cell-index'));
+                
+                // Check if cell is already taken or game not active
+                if (gameState.board[cellIndex] !== '' || !gameState.gameActive) {
+                    return;
+                }
+                
+                // Make the move
+                gameState.board[cellIndex] = gameState.currentPlayer;
+                cell.textContent = gameState.currentPlayer;
+                cell.classList.add(gameState.currentPlayer.toLowerCase());
+                
+                // Check for win or draw
+                if (checkWin()) {
+                    endGame(false);
+                } else if (isDraw()) {
+                    endGame(true);
+                } else {
+                    // Switch player
+                    gameState.currentPlayer = gameState.currentPlayer === 'X' ? 'O' : 'X';
+                    updateStatus();
+                    
+                    // If it's computer's turn in PvC mode
+                    if (gameState.mode === 'pvc' && gameState.currentPlayer === 'O' && gameState.gameActive) {
+                        setTimeout(makeComputerMove, 700);
+                    }
+                }
+            }
+            
+            function checkWin() {
+                return gameState.winningCombinations.some(combination => {
+                    const [a, b, c] = combination;
+                    return (
+                        gameState.board[a] !== '' &&
+                        gameState.board[a] === gameState.board[b] &&
+                        gameState.board[a] === gameState.board[c]
+                    );
+                });
+            }
+            
+            function isDraw() {
+                return gameState.board.every(cell => cell !== '');
+            }
+            
+            function endGame(isDraw) {
+                gameState.gameActive = false;
+                
+                if (isDraw) {
+                    statusDisplay.textContent = "Game ended in a draw!";
+                    gameState.scores.draws++;
+                    drawScore.textContent = gameState.scores.draws;
+                } else {
+                    statusDisplay.textContent = `Player ${gameState.currentPlayer} wins!`;
+                    
+                    // Highlight winning cells
+                    const winningCombo = gameState.winningCombinations.find(combination => {
+                        const [a, b, c] = combination;
+                        return (
+                            gameState.board[a] !== '' &&
+                            gameState.board[a] === gameState.board[b] &&
+                            gameState.board[a] === gameState.board[c]
+                        );
+                    });
+                    
+                    if (winningCombo) {
+                        winningCombo.forEach(index => {
+                            cells[index].classList.add('winning-cell');
+                        });
+                    }
+                    
+                    // Update score
+                    if (gameState.currentPlayer === 'X') {
+                        gameState.scores.playerX++;
+                        playerXScore.textContent = gameState.scores.playerX;
+                    } else {
+                        gameState.scores.playerO++;
+                        playerOScore.textContent = gameState.scores.playerO;
+                    }
+                }
+                
+                // Start auto-reset countdown
+                startAutoReset();
+            }
+            
+            function startAutoReset() {
+                // Clear any existing timer
+                if (gameState.autoResetTimer) {
+                    clearInterval(gameState.autoResetTimer);
+                }
+                
+                // Reset countdown value
+                gameState.countdownValue = 5;
+                countdownDisplay.textContent = `New game starting in ${gameState.countdownValue} seconds`;
+                
+                // Start the countdown
+                gameState.autoResetTimer = setInterval(() => {
+                    gameState.countdownValue--;
+                    countdownDisplay.textContent = `New game starting in ${gameState.countdownValue} seconds`;
+                    
+                    if (gameState.countdownValue <= 0) {
+                        clearInterval(gameState.autoResetTimer);
+                        restartGame();
+                    }
+                }, 1000);
+            }
+            
+            function restartGame() {
+                // Clear any existing auto-reset timer
+                if (gameState.autoResetTimer) {
+                    clearInterval(gameState.autoResetTimer);
+                    gameState.autoResetTimer = null;
+                }
+                
+                // Reset countdown display
+                countdownDisplay.textContent = '';
+                
+                // Reset game state
+                gameState.board = ['', '', '', '', '', '', '', '', ''];
+                gameState.currentPlayer = 'X';
+                gameState.gameActive = true;
+                
+                // Reset board UI
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'winning-cell');
+                });
+                
+                updateStatus();
+            }
+            
+            function resetScores() {
+                gameState.scores = {
+                    playerX: 0,
+                    playerO: 0,
+                    draws: 0
+                };
+                
+                playerXScore.textContent = '0';
+                playerOScore.textContent = '0';
+                drawScore.textContent = '0';
+                
+                restartGame();
+            }
+            
+            function switchMode(mode) {
+                gameState.mode = mode;
+                
+                // Update UI for active mode
+                if (mode === 'pvp') {
+                    pvpBtn.classList.add('active');
+                    pvcBtn.classList.remove('active');
+                    difficultyContainer.style.display = 'none';
+                    difficultyIndicator.textContent = '';
+                } else {
+                    pvcBtn.classList.add('active');
+                    pvpBtn.classList.remove('active');
+                    difficultyContainer.style.display = 'flex';
+                    updateDifficultyIndicator();
+                }
+                
+                restartGame();
+            }
+            
+            function setDifficulty(difficulty) {
+                gameState.difficulty = difficulty;
+                
+                // Update UI for active difficulty
+                difficultyButtons.forEach(button => {
+                    if (button.getAttribute('data-difficulty') === difficulty) {
+                        button.classList.add('active');
+                    } else {
+                        button.classList.remove('active');
+                    }
+                });
+                
+                updateDifficultyIndicator();
+            }
+            
+            function updateDifficultyIndicator() {
+                let indicator = '';
+                switch (gameState.difficulty) {
+                    case 'easy':
+                        indicator = 'Computer Level: Easy';
+                        break;
+                    case 'hard':
+                        indicator = 'Computer Level: Hard';
+                        break;
+                    case 'extreme':
+                        indicator = 'Computer Level: Extreme';
+                        break;
+                }
+                difficultyIndicator.textContent = indicator;
+            }
+            
+            function updateStatus() {
+                if (gameState.mode === 'pvc' && gameState.currentPlayer === 'O') {
+                    statusDisplay.textContent = "Computer's Turn";
+                } else {
+                    statusDisplay.textContent = `Player ${gameState.currentPlayer}'s Turn`;
+                }
+            }
+            
+            function makeComputerMove() {
+                if (!gameState.gameActive) return;
+                
+                let moveIndex;
+                
+                switch (gameState.difficulty) {
+                    case 'easy':
+                        moveIndex = getEasyMove();
+                        break;
+                    case 'hard':
+                        moveIndex = getHardMove();
+                        break;
+                    case 'extreme':
+                        moveIndex = getExtremeMove();
+                        break;
+                    default:
+                        moveIndex = getEasyMove();
+                }
+                
+                if (moveIndex !== -1) {
+                    // Make the move
+                    gameState.board[moveIndex] = 'O';
+                    const cell = document.querySelector(`.cell[data-cell-index="${moveIndex}"]`);
+                    cell.textContent = 'O';
+                    cell.classList.add('o');
+                    
+                    // Check for win or draw
+                    if (checkWin()) {
+                        endGame(false);
+                    } else if (isDraw()) {
+                        endGame(true);
+                    } else {
+                        gameState.currentPlayer = 'X';
+                        updateStatus();
+                    }
+                }
+            }
+            
+            function getEasyMove() {
+                // Get all available cells
+                const availableCells = [];
+                gameState.board.forEach((cell, index) => {
+                    if (cell === '') {
+                        availableCells.push(index);
+                    }
+                });
+                
+                // Select a random available cell
+                if (availableCells.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * availableCells.length);
+                    return availableCells[randomIndex];
+                }
+                
+                return -1;
+            }
+            
+            function getHardMove() {
+                // 1. Check if computer can win
+                for (const combination of gameState.winningCombinations) {
+                    const [a, b, c] = combination;
+                    if (gameState.board[a] === 'O' && gameState.board[b] === 'O' && gameState.board[c] === '') {
+                        return c;
+                    }
+                    if (gameState.board[a] === 'O' && gameState.board[c] === 'O' && gameState.board[b] === '') {
+                        return b;
+                    }
+                    if (gameState.board[b] === 'O' && gameState.board[c] === 'O' && gameState.board[a] === '') {
+                        return a;
+                    }
+                }
+                
+                // 2. Check if player can win and block them
+                for (const combination of gameState.winningCombinations) {
+                    const [a, b, c] = combination;
+                    if (gameState.board[a] === 'X' && gameState.board[b] === 'X' && gameState.board[c] === '') {
+                        return c;
+                    }
+                    if (gameState.board[a] === 'X' && gameState.board[c] === 'X' && gameState.board[b] === '') {
+                        return b;
+                    }
+                    if (gameState.board[b] === 'X' && gameState.board[c] === 'X' && gameState.board[a] === '') {
+                        return a;
+                    }
+                }
+                
+                // 3. Try to take the center
+                if (gameState.board[4] === '') {
+                    return 4;
+                }
+                
+                // 4. Take a corner if available
+                const corners = [0, 2, 6, 8];
+                const availableCorners = corners.filter(index => gameState.board[index] === '');
+                if (availableCorners.length > 0) {
+                    return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+                }
+                
+                // 5. Take any available side
+                const sides = [1, 3, 5, 7];
+                const availableSides = sides.filter(index => gameState.board[index] === '');
+                if (availableSides.length > 0) {
+                    return availableSides[Math.floor(Math.random() * availableSides.length)];
+                }
+                
+                // Fallback to random move
+                return getEasyMove();
+            }
+            
+            function getExtremeMove() {
+                // Minimax algorithm implementation for unbeatable computer
+                function minimax(board, depth, isMaximizing) {
+                    // Check for terminal states
+                    if (checkWinForPlayer(board, 'O')) {
+                        return 10 - depth;
+                    }
+                    if (checkWinForPlayer(board, 'X')) {
+                        return depth - 10;
+                    }
+                    if (isBoardFull(board)) {
+                        return 0;
+                    }
+                    
+                    if (isMaximizing) {
+                        let bestScore = -Infinity;
+                        for (let i = 0; i < 9; i++) {
+                            if (board[i] === '') {
+                                board[i] = 'O';
+                                let score = minimax(board, depth + 1, false);
+                                board[i] = '';
+                                bestScore = Math.max(score, bestScore);
+                            }
+                        }
+                        return bestScore;
+                    } else {
+                        let bestScore = Infinity;
+                        for (let i = 0; i < 9; i++) {
+                            if (board[i] === '') {
+                                board[i] = 'X';
+                                let score = minimax(board, depth + 1, true);
+                                board[i] = '';
+                                bestScore = Math.min(score, bestScore);
+                            }
+                        }
+                        return bestScore;
+                    }
+                }
+                
+                function checkWinForPlayer(board, player) {
+                    return gameState.winningCombinations.some(combination => {
+                        const [a, b, c] = combination;
+                        return (
+                            board[a] === player &&
+                            board[a] === board[b] &&
+                            board[a] === board[c]
+                        );
+                    });
+                }
+                
+                function isBoardFull(board) {
+                    return board.every(cell => cell !== '');
+                }
+                
+                // Find best move using minimax
+                let bestScore = -Infinity;
+                let bestMove = -1;
+                const boardCopy = [...gameState.board];
+                
+                for (let i = 0; i < 9; i++) {
+                    if (boardCopy[i] === '') {
+                        boardCopy[i] = 'O';
+                        let score = minimax(boardCopy, 0, false);
+                        boardCopy[i] = '';
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = i;
+                        }
+                    }
+                }
+                
+                return bestMove;
+            }
+        });
+    </script>
+</body>
+</html>
